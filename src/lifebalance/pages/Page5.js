@@ -4,7 +4,6 @@ import jsPDF from 'jspdf';
 import { 
   MdDownload, 
   MdPictureAsPdf, 
-  MdBugReport,
   MdAssessment,
   MdTrendingUp,
   MdAccessTime,
@@ -254,23 +253,6 @@ const Page5 = ({
       }
       alert('Failed to generate PDF. Please try again.');
     }
-  };
-
-  // Debug function to check what data is being rendered
-  const debugExport = () => {
-    console.log('Page5 Debug Info:');
-    console.log('Page Ref:', pageRef.current);
-    console.log('Averages:', averages);
-    console.log('Biggest Money:', biggestMoney);
-    console.log('Biggest Time:', biggestTime);
-    console.log('Money Action:', moneyAction);
-    console.log('Time Action:', timeAction);
-    console.log('Page Dimensions:', {
-      scrollWidth: pageRef.current?.scrollWidth,
-      scrollHeight: pageRef.current?.scrollHeight,
-      clientWidth: pageRef.current?.clientWidth,
-      clientHeight: pageRef.current?.clientHeight
-    });
   };
 
   return (

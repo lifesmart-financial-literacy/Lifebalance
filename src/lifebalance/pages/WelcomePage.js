@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { 
   MdPlayArrow, 
   MdTrendingUp, 
-  MdLightbulb, 
   MdAssessment, 
-  MdAccessTime, 
-  MdAttachMoney,
   MdCheckCircle,
   MdStar
 } from 'react-icons/md';

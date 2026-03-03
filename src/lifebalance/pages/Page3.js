@@ -8,23 +8,12 @@ import {
   MdHome, 
   MdVolunteerActivism, 
   MdCheckCircle,
-  MdTrendingUp,
-  MdPsychology,
   MdStar,
   MdAttachMoney,
-  MdAccountBalance,
-  MdSavings,
-  MdShoppingCart,
-  MdLightbulb,
-  MdEmojiEvents,
   MdSchool
 } from 'react-icons/md';
 import '../styles/Page3.css';
 import '../styles/buttons.css';
-
-const TUTORIAL_SLIDE = {
-  title: "Now imagine a full year's salary lands in your bank account tomorrow.",
-};
 
 const LIFE_AREAS = [
   {
@@ -110,41 +99,6 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
     }
     
     // Remove auto-submission - users must click the complete button
-  };
-
-  const handleNext = (e) => {
-    e.preventDefault();
-    if (tutorialStep === 0) {
-      setTutorialStep(1);
-      return;
-    }
-    if (revealed < LIFE_AREAS.length) {
-      setRevealed(revealed + 1);
-      // Smart scroll to show the newly revealed card
-      setTimeout(() => {
-        const cards = document.querySelectorAll('.page2-card');
-        if (cards.length > 0) {
-          const lastVisibleCard = cards[revealed]; // Index of the newly revealed card
-          if (lastVisibleCard) {
-            // Calculate position to show the card with some padding
-            const cardTop = lastVisibleCard.offsetTop;
-            const cardHeight = lastVisibleCard.offsetHeight;
-            const viewportHeight = window.innerHeight;
-            const scrollTarget = cardTop - (viewportHeight / 2) + (cardHeight / 2);
-            
-            // Ensure we don't scroll past the top
-            const finalScrollTarget = Math.max(0, scrollTarget);
-            
-            window.scrollTo({
-              top: finalScrollTarget,
-              behavior: 'smooth'
-            });
-          }
-        }
-      }, 100); // Small delay to ensure the new card is rendered
-    } else {
-      if (onSubmit) onSubmit(newScores);
-    }
   };
 
   // Only show the tutorial slide if tutorialStep === 0
