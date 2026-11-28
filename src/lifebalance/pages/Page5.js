@@ -12,6 +12,7 @@ import {
   MdSave
 } from 'react-icons/md';
 import '../styles/Page5.css';
+import { track } from '../../lib/lifesmart-analytics';
 
 const MONEY_ACTIONS = [
   { area: 'Health & Wellbeing', action: 'See if you can set aside some money within your budget to spend on better nutrition and exercise.' },
@@ -352,13 +353,19 @@ const Page5 = ({
       <div className="snapshot-download-row">
         <button 
           className="snapshot-download-btn snapshot-download-image"
-          onClick={downloadAsImage}
+          onClick={() => {
+            track('result_exported', { tool: 'life-balance', format: 'image' });
+            downloadAsImage();
+          }}
         >
           <MdDownload /> Download as Image
         </button>
         <button 
           className="snapshot-download-btn snapshot-download-pdf"
-          onClick={downloadAsPDF}
+          onClick={() => {
+            track('result_exported', { tool: 'life-balance', format: 'pdf' });
+            downloadAsPDF();
+          }}
         >
           <MdPictureAsPdf /> Download as PDF
         </button>

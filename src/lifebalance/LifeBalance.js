@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './styles/LifeBalance.css';
 import './styles/buttons.css';
@@ -8,6 +8,7 @@ import Page3 from './pages/Page3';
 import Page4 from './pages/Page4';
 import Page5 from './pages/Page5';
 import LifeBalanceHeader from './components/LifeBalanceHeader';
+import { track } from '../lib/lifesmart-analytics';
 
 const LIFE_AREAS = [
   'Health & Well-being',
@@ -28,6 +29,7 @@ const LifeBalance = () => {
   const [page3Step, setPage3Step] = useState(1); // For progressive reveal on Page 3
   const [page4Step, setPage4Step] = useState(1); // For progressive reveal on Page 4
   const navigate = useNavigate();
+  const startedAt = useRef(null);
 
   // Scroll to top when page changes
   useEffect(() => {
@@ -44,16 +46,29 @@ const LifeBalance = () => {
   }, [currentPage]);
 
   // Navigation handlers
-  const handleWelcomeNext = () => setCurrentPage(2);
+  const TOOL = 'life-balance';
+  const handleWelcomeNext = () => {
+    startedAt.current = Date.now();
+    track('tool_started', { tool: TOOL, entry: 'direct' });
+    setCurrentPage(2);
+  };
   const handlePage2Submit = (scores) => {
+    track('tool_step_completed', { tool: TOOL, step: 1, step_count: 3 });
     setBaseScores(scores);
     setCurrentPage(3);
   };
   const handlePage3Submit = (scores) => {
+    track('tool_step_completed', { tool: TOOL, step: 2, step_count: 3 });
     setCashScores(scores);
     setCurrentPage(4);
   };
   const handlePage4Submit = (scores) => {
+    track('tool_step_completed', { tool: TOOL, step: 3, step_count: 3 });
+    track('tool_completed', {
+      tool: TOOL,
+      duration_s: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
+      steps: 3,
+    });
     setTimeScores(scores);
     setCurrentPage(5);
   };
