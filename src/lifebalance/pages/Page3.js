@@ -14,44 +14,38 @@ import {
 } from 'react-icons/md';
 import '../styles/Page3.css';
 import '../styles/buttons.css';
+import { areasWith } from '../lifeAreas';
 
-const LIFE_AREAS = [
-  {
-    label: 'Health & Well-being',
+const LIFE_AREAS = areasWith({
+  health: {
     prompt: 'Better nutrition, gym/therapy, medical checks, or more harmful activities?',
     icon: MdHealthAndSafety
   },
-  {
-    label: 'Family & Connections',
+  family: {
     prompt: 'Fun visits, shared trips, thoughtful gifts or higher expectations?',
     icon: MdFamilyRestroom
   },
-  {
-    label: 'Career & Income',
+  career: {
     prompt: 'More likely to move towards the right career for you?',
     icon: MdWork
   },
-  {
-    label: 'Lifestyle, Spending & Fun',
+  lifestyle: {
     prompt: 'Budget for meaningful hobbies & travel, or just more spending?',
     icon: MdCelebration
   },
-  {
-    label: 'Housing, Safety & Security',
+  housing: {
     prompt: 'Ability to build emergency fund, clear debt, improve home safety?',
     icon: MdHome
   },
-  {
-    label: 'Giving & Contribution',
+  giving: {
     prompt: 'Would your giving increase either in money, time or impact?',
     icon: MdVolunteerActivism
   },
-  {
-    label: 'Growth & Purpose',
+  growth: {
     prompt: 'Coaching, retreats, further study, purpose projects or less motivation?',
     icon: MdSchool
   }
-];
+});
 
 const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
   const [tutorialStep, setTutorialStep] = useState(0);
@@ -198,7 +192,7 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
           const colorClass = idx % 3 === 0 ? 'card-dark' : idx % 3 === 1 ? 'card-green' : 'card-pink';
           const IconComponent = area.icon;
           return (
-            <div key={area.label} className={`page2-card ${colorClass}`} style={{
+            <div key={area.id} className={`page2-card ${colorClass}`} style={{
               opacity: 1,
               transform: 'translateY(0)',
               transition: 'all 0.4s ease'

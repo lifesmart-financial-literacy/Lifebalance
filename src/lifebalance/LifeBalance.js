@@ -9,16 +9,8 @@ import Page4 from './pages/Page4';
 import Page5 from './pages/Page5';
 import LifeBalanceHeader from './components/LifeBalanceHeader';
 import { track } from '../lib/lifesmart-analytics';
+import { LIFE_AREAS } from './lifeAreas';
 
-const LIFE_AREAS = [
-  'Health & Well-being',
-  'Family & Connections',
-  'Career & Income',
-  'Lifestyle, Spending & Fun',
-  'Housing, Safety & Security',
-  'Giving & Contribution',
-  'Personal Growth & Purpose',
-];
 
 const LifeBalance = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -94,7 +86,7 @@ const LifeBalance = () => {
       const diff = cashScores[i] - baseScores[i];
       if (diff > maxDiff) {
         maxDiff = diff;
-        biggestMoney = { area, value: +(diff.toFixed(1)) };
+        biggestMoney = { id: area.id, area: area.label, value: +(diff.toFixed(1)) };
       }
     });
   }
@@ -104,7 +96,7 @@ const LifeBalance = () => {
       const diff = timeScores[i] - baseScores[i];
       if (diff > maxDiff) {
         maxDiff = diff;
-        biggestTime = { area, value: +(diff.toFixed(1)) };
+        biggestTime = { id: area.id, area: area.label, value: +(diff.toFixed(1)) };
       }
     });
   }

@@ -13,44 +13,38 @@ import {
 } from 'react-icons/md';
 import '../styles/Page2.css';
 import '../styles/buttons.css';
+import { areasWith } from '../lifeAreas';
 
-const LIFE_AREAS = [
-  {
-    label: 'Health & Well-being',
+const LIFE_AREAS = areasWith({
+  health: {
     prompt: 'How am I doing mentally and physically?',
     icon: MdHealthAndSafety
   },
-  {
-    label: 'Family & Connections',
+  family: {
     prompt: 'Do I have people I rely on and who rely on me?',
     icon: MdFamilyRestroom
   },
-  {
-    label: 'Career & Income',
+  career: {
     prompt: 'Do I earn enough for the life I want, in a career that feels right?',
     icon: MdWork
   },
-  {
-    label: 'Lifestyle, Spending & Fun',
+  lifestyle: {
     prompt: 'Do I spend intentionally on joy, or just impulse?',
     icon: MdCelebration
   },
-  {
-    label: 'Housing, Safety & Security',
+  housing: {
     prompt: 'Does my living situation support or stress me?',
     icon: MdHome
   },
-  {
-    label: 'Giving & Contribution',
+  giving: {
     prompt: 'Do I give time or money to causes I care about?',
     icon: MdVolunteerActivism
   },
-  {
-    label: 'Personal Growth & Purpose',
+  growth: {
     prompt: 'Am I learning and moving toward my purpose?',
     icon: MdSchool
   }
-];
+});
 
 const Page2 = ({ onSubmit, onStepChange }) => {
   const [scores, setScores] = useState(Array(LIFE_AREAS.length).fill(5));
@@ -126,7 +120,7 @@ const Page2 = ({ onSubmit, onStepChange }) => {
           const IconComponent = area.icon;
           return (
             <div 
-              key={area.label} 
+              key={area.id} 
               className={`page2-card ${colorClass} ${isNewlyRevealed ? 'newly-revealed' : ''}`}
             >
               <div className="page2-card-label">

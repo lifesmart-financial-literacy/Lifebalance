@@ -75,17 +75,18 @@ const getFallbackMoneyAction = (averages, biggestMoney) => {
   // Default fallback for lower scores
   return 'Start with small, manageable financial commitments. Even setting aside a small amount regularly can create meaningful change over time. Remember, consistency beats intensity.';
 };
+import { getMoneyAction, getTimeAction } from '../advice';
 
 const Page5 = ({
   averages = { now: 6.1, money: 7.8, time: 7.3 },
-  biggestMoney = { area: 'Health & Wellbeing', value: 3.0 },
-  biggestTime = { area: 'Health & Wellbeing', value: 2.5 },
+  biggestMoney = { id: 'health', area: 'Health & Well-being', value: 3.0 },
+  biggestTime = { id: 'health', area: 'Health & Well-being', value: 2.5 },
 }) => {
   const pageRef = useRef(null);
 
-  // Find the recommended action for the biggest jump area
-  const moneyAction = MONEY_ACTIONS.find(a => a.area === biggestMoney.area)?.action || getFallbackMoneyAction(averages, biggestMoney);
-  const timeAction = TIME_ACTIONS.find(a => a.area === biggestTime.area)?.action || getFallbackTimeAction(averages, biggestTime);
+  // Advice is looked up by the shared area id, not the display label.
+  const moneyAction = getMoneyAction(biggestMoney, averages);
+  const timeAction = getTimeAction(biggestTime, averages);
 
   const downloadAsImage = async () => {
     if (!pageRef.current) return;
