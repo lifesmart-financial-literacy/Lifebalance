@@ -13,6 +13,7 @@ import {
 } from 'react-icons/md';
 import '../styles/Page5.css';
 import { track } from '../../lib/lifesmart-analytics';
+import { getMoneyAction, getTimeAction } from '../advice';
 
 const MONEY_ACTIONS = [
   { area: 'Health & Wellbeing', action: 'See if you can set aside some money within your budget to spend on better nutrition and exercise.' },
@@ -75,7 +76,6 @@ const getFallbackMoneyAction = (averages, biggestMoney) => {
   // Default fallback for lower scores
   return 'Start with small, manageable financial commitments. Even setting aside a small amount regularly can create meaningful change over time. Remember, consistency beats intensity.';
 };
-import { getMoneyAction, getTimeAction } from '../advice';
 
 const Page5 = ({
   averages = { now: 6.1, money: 7.8, time: 7.3 },
