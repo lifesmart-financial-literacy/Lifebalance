@@ -8,10 +8,10 @@
 
 [![React](https://img.shields.io/badge/React-18.2.0-blue.svg)](https://reactjs.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)](https://github.com/yourusername/lifebalance)
-[![Code Quality](https://img.shields.io/badge/Code%20Quality-A%2B-brightgreen.svg)](https://github.com/yourusername/lifebalance)
+[![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)](https://github.com/lifesmart-financial-literacy/Lifebalance)
+[![Code Quality](https://img.shields.io/badge/Code%20Quality-A%2B-brightgreen.svg)](https://github.com/lifesmart-financial-literacy/Lifebalance)
 
-[Live Demo](#) • [Report Bug](https://github.com/yourusername/lifebalance/issues) • [Request Feature](https://github.com/yourusername/lifebalance/issues)
+[LifeSmart Home](https://home.lifesmartfinance.com/life-balance) • [Report Bug](https://github.com/lifesmart-financial-literacy/Lifebalance/issues) • [Request Feature](https://github.com/lifesmart-financial-literacy/Lifebalance/issues)
 
 </div>
 
@@ -125,7 +125,7 @@ LifeBalance is an interactive web application designed to help users assess thei
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/lifebalance.git
+   git clone https://github.com/lifesmart-financial-literacy/Lifebalance.git
    cd lifebalance
    ```
 
@@ -287,8 +287,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 - **Email**: support@lifesmart.com
-- **Issues**: [GitHub Issues](https://github.com/yourusername/lifebalance/issues)
-- **Documentation**: [Wiki](https://github.com/yourusername/lifebalance/wiki)
+- **Issues**: [GitHub Issues](https://github.com/lifesmart-financial-literacy/Lifebalance/issues)
+- **Documentation**: [Docs](https://github.com/lifesmart-financial-literacy/Lifebalance/tree/master/docs)
 
 ---
 
@@ -296,8 +296,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Made with ❤️ by the LifeSmart Team**
 
-[![GitHub stars](https://img.shields.io/github/stars/yourusername/lifebalance?style=social)](https://github.com/yourusername/lifebalance)
-[![GitHub forks](https://img.shields.io/github/forks/yourusername/lifebalance?style=social)](https://github.com/yourusername/lifebalance)
-[![GitHub watchers](https://img.shields.io/github/watchers/yourusername/lifebalance?style=social)](https://github.com/yourusername/lifebalance)
+[![GitHub stars](https://img.shields.io/github/stars/lifesmart-financial-literacy/Lifebalance?style=social)](https://github.com/lifesmart-financial-literacy/Lifebalance)
+[![GitHub forks](https://img.shields.io/github/forks/lifesmart-financial-literacy/Lifebalance?style=social)](https://github.com/lifesmart-financial-literacy/Lifebalance)
+[![GitHub watchers](https://img.shields.io/github/watchers/lifesmart-financial-literacy/Lifebalance?style=social)](https://github.com/lifesmart-financial-literacy/Lifebalance)
 
 </div>
