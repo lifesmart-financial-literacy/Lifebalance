@@ -19,6 +19,17 @@
 
 Suite infrastructure (current Cloudflare Pages hosting and deploys): [docs/LIFESMART-INFRASTRUCTURE.md](docs/LIFESMART-INFRASTRUCTURE.md).
 
+## Getting started
+
+```sh
+npm run setup
+npm run dev
+```
+
+`npm run setup` checks your Node and npm versions, installs dependencies, and creates `.env` from the committed template without overwriting a file you already have. Then open http://localhost:3000.
+
+Analytics IDs in `.env` are optional. No test login is required.
+
 ## 🚀 Overview
 
 LifeBalance is an interactive web application designed to help users assess their current life satisfaction across seven key areas and explore how additional resources (money and time) could impact their overall well-being. The tool provides personalized insights and actionable recommendations based on user responses.
@@ -116,7 +127,11 @@ LifeBalance is an interactive web application designed to help users assess thei
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Local setup notes
+
+The short version is at the top: `npm run setup`, then `npm run dev`.
+
+## 🚀 Getting Started (details)
 
 ### Prerequisites
 

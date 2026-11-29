@@ -19,6 +19,8 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "dev": "npm start",
+    "setup": "node scripts/setup.mjs",
     "release": "node scripts/release.mjs",
     "start": "node scripts/with-app-version.cjs react-scripts start",
     "build": "node scripts/with-app-version.cjs react-scripts build",
