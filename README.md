@@ -11,11 +11,13 @@
 [![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)](https://github.com/lifesmart-financial-literacy/Lifebalance)
 [![Code Quality](https://img.shields.io/badge/Code%20Quality-A%2B-brightgreen.svg)](https://github.com/lifesmart-financial-literacy/Lifebalance)
 
-[LifeSmart Home](https://home.lifesmartfinance.com/life-balance) • [Report Bug](https://github.com/lifesmart-financial-literacy/Lifebalance/issues) • [Request Feature](https://github.com/lifesmart-financial-literacy/Lifebalance/issues)
+[Live site](https://lifebalance.lifesmartfinance.com) • [Report Bug](https://github.com/lifesmart-financial-literacy/Lifebalance/issues) • [Request Feature](https://github.com/lifesmart-financial-literacy/Lifebalance/issues)
 
 </div>
 
 ---
+
+Suite infrastructure (current Cloudflare Pages hosting and deploys): [docs/LIFESMART-INFRASTRUCTURE.md](docs/LIFESMART-INFRASTRUCTURE.md).
 
 ## 🚀 Overview
 
