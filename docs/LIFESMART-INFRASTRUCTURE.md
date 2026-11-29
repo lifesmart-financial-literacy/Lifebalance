@@ -16,11 +16,11 @@ here. There is **no separate staging** site; Home's staging launcher also
 uses the production URL.
 
 Stack: Create React App (`react-scripts`). Hosted on **Cloudflare Pages**
-with the custom domain above. This repo has no wrangler file and no
-Cloudflare GitHub secrets, so deploys are likely the dashboard Git
-integration on `master`. **TODO**: record the exact Pages project name and
-the official deploy path (Git integration vs a desktop
-`wrangler pages deploy`).
+project `lifebalance` (subdomain `lifebalance-5mw.pages.dev`) with the
+custom domain above. This repo has no wrangler file and no Cloudflare
+GitHub secrets. Deploys are the Cloudflare dashboard Git integration on
+`master` from `lifesmart-financial-literacy/Lifebalance` (build command
+`npm install && npm run build`, output `build/`, preview deployments on).
 
 Older `docs/DEPLOYMENT.md` material about Netlify, Vercel, GitHub Pages and
 Firebase Hosting is **historical generic advice**, not how LifeSmart hosts
@@ -38,13 +38,9 @@ Consent-gated package. GitHub variable `GA_MEASUREMENT_ID` is
 
 ## Deploy
 
-Until the Pages project name is written down:
-
 ```sh
-npm run build
-# Then publish the build/ folder with Wrangler or let the Pages Git
-# integration on master do it.
-# Rollback: Cloudflare dashboard → the Pages project → Deployments.
+# Pushes to master are deployed by the Cloudflare Pages Git integration.
+# Rollback: Cloudflare dashboard → Pages project `lifebalance` → Deployments.
 ```
 
 ## Local
