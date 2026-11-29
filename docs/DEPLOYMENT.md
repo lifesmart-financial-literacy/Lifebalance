@@ -1,5 +1,8 @@
 # LifeBalance Deployment Guide
 
+> **Current LifeSmart hosting (November 2026):** this app is live at [lifebalance.lifesmartfinance.com](https://lifebalance.lifesmartfinance.com) on Cloudflare Pages. There is no separate staging site. See [LIFESMART-INFRASTRUCTURE.md](./LIFESMART-INFRASTRUCTURE.md). The sections below about Netlify, Vercel, GitHub Pages and Firebase Hosting are generic historical notes, not the current LifeSmart setup. Render is not used and is being retired elsewhere in the suite.
+
+
 ## Overview
 
 This guide provides comprehensive instructions for deploying the LifeBalance application to various hosting platforms and environments. LifeBalance is a React-based single-page application that can be deployed to any static hosting service.
