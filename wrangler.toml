@@ -15,5 +15,5 @@ pages_build_output_dir = "build"
 # org treats them as sensitive; placeholders are fine in-repo).
 [[kv_namespaces]]
 binding = "ANALYTICS"
-id = "00000000000000000000000000000000"
-preview_id = "00000000000000000000000000000000"
+id = "f894f558e1314d73bd4c4b2cf2986ebb"
+preview_id = "f894f558e1314d73bd4c4b2cf2986ebb"
