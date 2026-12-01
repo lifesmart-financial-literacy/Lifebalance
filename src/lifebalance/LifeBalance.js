@@ -47,7 +47,7 @@ const LifeBalance = () => {
     maybeRecordClassLaunch();
   }, []);
 
-  // Navigation handlers. Catalogue events only — no PII (scores/labels never sent).
+  // Navigation handlers. Catalogue events only - no PII (scores/labels never sent).
   const TOOL = 'life-balance';
   const handleWelcomeNext = () => {
     startedAt.current = Date.now();

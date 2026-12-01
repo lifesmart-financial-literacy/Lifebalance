@@ -339,7 +339,7 @@ function buzzerDbPrepare() {
     return;
   }
   if (!existsSync(join(ROOT, "packages/db/drizzle/meta/_journal.json"))) {
-    log("No migration journal found — generating initial migrations from the schema...");
+    log("No migration journal found - generating initial migrations from the schema...");
     runNode(
       ["scripts/env/with-env.mjs", "development", "--admin", "npm", "run", "generate", "-w", "packages/db"],
       ".",

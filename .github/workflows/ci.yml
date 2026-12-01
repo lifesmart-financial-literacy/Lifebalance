@@ -29,6 +29,9 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Check for em dashes
+        run: npm run lint:dashes
+
       - name: Run tests
         run: npm test -- --coverage --watchAll=false
 

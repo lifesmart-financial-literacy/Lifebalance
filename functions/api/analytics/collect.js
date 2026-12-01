@@ -4,7 +4,7 @@ import { errorJson, json } from '../../_lib/response.js';
 import { recordCollectEvents } from '../../_lib/store.js';
 
 /**
- * First-party aggregate ingest (no auth key — browser-callable).
+ * First-party aggregate ingest (no auth key - browser-callable).
  * Accepts only closed catalogue event names / class_launch. Stores counters in KV only.
  * Does not accept free text, identifiers, scores, or emails.
  */
@@ -15,7 +15,7 @@ export async function onRequestPost(context) {
   if (!limited.ok) return errorJson(request, 429, 'rate_limited');
 
   if (!env.ANALYTICS) {
-    // Binding not configured yet — accept and no-op so the SPA never breaks.
+    // Binding not configured yet - accept and no-op so the SPA never breaks.
     return json(request, { ok: true, recorded: 0, disabled: true });
   }
 

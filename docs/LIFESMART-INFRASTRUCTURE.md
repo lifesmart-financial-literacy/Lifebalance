@@ -1,4 +1,4 @@
-# LifeSmart infrastructure — Life Balance
+# LifeSmart infrastructure - Life Balance
 
 Client-only tool for balancing spending, saving and life goals. It does not
 sign people in and stores nothing on a LifeSmart server.
