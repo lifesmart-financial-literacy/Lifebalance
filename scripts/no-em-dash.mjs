@@ -1,71 +1,45 @@
 #!/usr/bin/env node
 /**
- * No em dashes (U+2014) anywhere in the tree.
+ * Find or fix em dashes (U+2014) across the repo.
  *
  *   node scripts/no-em-dash.mjs [--check] [paths...]
  *   node scripts/no-em-dash.mjs --fix [paths...]
  *
- * Dependency-free Node ESM (Node 18+). Copied identically between LifeSmart repos.
+ * Dependency-free (Node 18+). Copied identically between LifeSmart repos.
  */
-
-import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, statSync } from "node:fs";
-import { relative, resolve, sep, basename } from "node:path";
+import { spawnSync } from "node:child_process";
+import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const EM = String.fromCharCode(0x2014);
 const SELF = fileURLToPath(import.meta.url);
 const MAX_BYTES = 5 * 1024 * 1024;
-const LOCKFILES = new Set([
-  "package-lock.json",
-  "pnpm-lock.yaml",
-  "yarn.lock",
-  "bun.lockb",
-]);
-const SKIP_DIR_PARTS = new Set([
-  "node_modules",
-  "vendor",
-  "dist",
-  "build",
-  ".next",
-]);
+const LOCKFILES = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb"]);
+const SKIP_DIR_PARTS = new Set(["vendor", "dist", "build", ".next", "node_modules"]);
 
-const FORM_RE = new RegExp(
-  `${EM}|&mdash;|&#8212;|\\\\u\\{2014\\}|\\\\u2014`,
-  "gi",
-);
+const args = process.argv.slice(2);
+const fix = args.includes("--fix");
+const check = args.includes("--check") || !fix;
+const pathArgs = args.filter((a) => a !== "--fix" && a !== "--check");
 
-function gitLines(args) {
-  const out = execFileSync("git", args, {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
+function gitList() {
+  const tracked = spawnSync("git", ["ls-files", "-z"], { encoding: "buffer" });
+  const others = spawnSync("git", ["ls-files", "-z", "--others", "--exclude-standard"], {
+    encoding: "buffer",
   });
-  return out.split("\n").filter(Boolean);
-}
-
-function listCandidateFiles(limitPaths) {
-  const trackedFiles = gitLines(["ls-files"]);
-  const otherFiles = gitLines(["ls-files", "--others", "--exclude-standard"]);
-  let files = [...new Set([...trackedFiles, ...otherFiles])];
-
-  if (limitPaths.length > 0) {
-    const absLimits = limitPaths.map((p) => resolve(p));
-    const relLimits = limitPaths.map((p) =>
-      relative(process.cwd(), resolve(p)).split(sep).join("/"),
-    );
-    files = files.filter((f) => {
-      const abs = resolve(f);
-      const norm = f.split(sep).join("/");
-      return absLimits.some((lim, i) => {
-        const rel = relLimits[i].replace(/\/$/, "");
-        return (
-          abs === lim ||
-          abs.startsWith(lim + sep) ||
-          norm === rel ||
-          norm.startsWith(rel + "/")
-        );
-      });
-    });
+  if (tracked.status !== 0) {
+    console.error(tracked.stderr?.toString() || "git ls-files failed");
+    process.exit(2);
+  }
+  const out = Buffer.concat([tracked.stdout || Buffer.alloc(0), others.stdout || Buffer.alloc(0)]);
+  const files = [];
+  let start = 0;
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] === 0) {
+      if (i > start) files.push(out.subarray(start, i).toString("utf8"));
+      start = i + 1;
+    }
   }
   return files;
 }
@@ -73,145 +47,161 @@ function listCandidateFiles(limitPaths) {
 function shouldSkip(file) {
   const abs = resolve(file);
   if (abs === SELF) return true;
-
+  const base = file.split(/[/\\]/).pop() || file;
+  if (LOCKFILES.has(base)) return true;
+  if (/\.min\./i.test(base)) return true;
   const parts = file.split(/[/\\]/);
-  if (parts.some((p) => SKIP_DIR_PARTS.has(p))) return true;
-  if (LOCKFILES.has(basename(file))) return true;
-  if (/\.min\./i.test(basename(file))) return true;
-
-  let st;
+  for (const p of parts) {
+    if (SKIP_DIR_PARTS.has(p)) return true;
+  }
   try {
-    st = statSync(file);
+    const st = statSync(file);
+    if (!st.isFile() || st.size > MAX_BYTES) return true;
   } catch {
     return true;
   }
-  if (!st.isFile() || st.size > MAX_BYTES) return true;
-
-  let head;
-  try {
-    const buf = readFileSync(file);
-    head = buf.subarray(0, Math.min(8192, buf.length));
-  } catch {
-    return true;
-  }
-  if (head.includes(0)) return true;
   return false;
 }
 
-function readTextPreserving(file) {
-  const buf = readFileSync(file);
-  let bom = "";
-  let start = 0;
-  if (
-    buf.length >= 3 &&
-    buf[0] === 0xef &&
-    buf[1] === 0xbb &&
-    buf[2] === 0xbf
-  ) {
-    bom = "\uFEFF";
-    start = 3;
+function isBinary(buf) {
+  const n = Math.min(buf.length, 8192);
+  for (let i = 0; i < n; i++) {
+    if (buf[i] === 0) return true;
   }
-  const body = buf.subarray(start).toString("utf8");
-  return { bom, body };
+  return false;
 }
 
-/** Normalize entity / escape forms to the real em dash so rules apply once. */
-function normalizeForms(text) {
+/** Detect BOM + normalize to \n for scanning; remember original EOL. */
+function decode(buf) {
+  let bom = "";
+  let offset = 0;
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    bom = "\uFEFF";
+    offset = 3;
+  }
+  let text = buf.subarray(offset).toString("utf8");
+  let eol = "\n";
+  if (text.includes("\r\n")) eol = "\r\n";
+  else if (text.includes("\r")) eol = "\r";
+  return { bom, text, eol };
+}
+
+function normalizeRepresentations(text) {
   return text
     .replace(/&mdash;/gi, EM)
     .replace(/&#8212;/g, EM)
-    .replace(/\\u\{2014\}/gi, EM)
-    .replace(/\\u2014/gi, EM);
+    .replace(/\\u2014/g, EM)
+    .replace(/\\u\{2014\}/gi, EM);
 }
 
 /**
- * Replacement rules (in order), per the LifeSmart no-em-dash standard.
- * Returns { text, count } where count is the number of em-dash forms removed.
+ * Replacement rules (in order), per the no-em-dash standard:
+ * 1. Between word characters or closing punctuation -> " - "
+ * 2. At start of line / list item -> "- "
+ * 3. Numeric range between digits -> "-"
+ * 4. Any remaining -> "-"
+ *
+ * Word characters for rule 1 are letters (not digits) so rule 3 can own ranges.
  */
-function fixText(input) {
-  const count = (input.match(FORM_RE) || []).length;
-  if (count === 0) return { text: input, count: 0 };
+function replaceEm(text) {
+  let t = normalizeRepresentations(text);
 
-  let text = normalizeForms(input);
+  // Rule 1: letter/closing-punct EM letter/opening-or-letter.
+  // Quotes are omitted so a lone placeholder EM between quotes becomes "-" via
+  // rule 4, not " - " via this rule.
+  t = t.replace(new RegExp(`([\\p{L}_)\\]}».,!?])\\s*${EM}\\s*([\\p{L}_(\\[{«])`, "gu"), "$1 - $2");
 
-  // Horizontal space only - do not let rules join across newlines.
-  const HS = "[ \\t]*";
+  // Rule 2: start of line or list item
+  t = t.replace(new RegExp(`(^|\\n)([ \\t]*)${EM}\\s*`, "g"), "$1$2- ");
 
-  // 1. Between letters / closing punctuation → spaced hyphen.
-  //    Digits are excluded so numeric ranges reach rule 3.
-  //    "fast—simple" / "fast — simple" → "fast - simple"
-  //    Only `]` is escaped; other closing punct must not be (invalid under `u`).
-  text = text.replace(
-    new RegExp(
-      `([\\p{L})\\]}'\"”’])${HS}${EM}${HS}(?=[\\p{L}])`,
-      "gu",
-    ),
-    "$1 - ",
-  );
+  // Rule 3: numeric range
+  t = t.replace(new RegExp(`(\\d)\\s*${EM}\\s*(\\d)`, "g"), "$1-$2");
 
-  // 2. At start of line / list item → "- "
-  text = text.replace(new RegExp(`^(\\s*)${EM}${HS}`, "gm"), "$1- ");
+  // Rule 4: remaining
+  t = t.replace(new RegExp(EM, "g"), "-");
 
-  // 3. Numeric range between digits → "-"
-  text = text.replace(new RegExp(`(\\d)${HS}${EM}${HS}(\\d)`, "g"), "$1-$2");
-
-  // 4. Any remaining → "-"
-  text = text.replace(new RegExp(EM, "g"), "-");
-
-  return { text, count };
+  return t;
 }
 
-function findHits(file, body) {
+function findMatches(text) {
+  const normalized = normalizeRepresentations(text);
   const hits = [];
-  const lines = body.split(/\r\n|\n|\r/);
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const re = new RegExp(FORM_RE.source, "gi");
-    let m;
-    while ((m = re.exec(line)) !== null) {
-      hits.push({ file, line: i + 1, col: m.index + 1, match: m[0] });
+  const lines = normalized.split(/\n/);
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li];
+    let col = line.indexOf(EM);
+    while (col !== -1) {
+      hits.push({ line: li + 1, col: col + 1 });
+      col = line.indexOf(EM, col + 1);
     }
   }
   return hits;
 }
 
-function main() {
-  const argv = process.argv.slice(2);
-  const doFix = argv.includes("--fix");
-  const paths = argv.filter((a) => a !== "--fix" && a !== "--check");
+function limitToPathArgs(files) {
+  if (pathArgs.length === 0) return files;
+  const absArgs = pathArgs.map((p) => resolve(p));
+  return files.filter((f) => {
+    const abs = resolve(f);
+    return absArgs.some((a) => abs === a || abs.startsWith(a + sep));
+  });
+}
 
-  const files = listCandidateFiles(paths).filter((f) => !shouldSkip(f));
-  let totalFixed = 0;
-  const allHits = [];
+function main() {
+  let files = gitList().filter((f) => !shouldSkip(f));
+  files = limitToPathArgs(files);
+
+  let dirtyFiles = 0;
+  let dirtyCount = 0;
+  let exitCode = 0;
 
   for (const file of files) {
-    const { bom, body } = readTextPreserving(file);
-    if (doFix) {
-      const { text, count } = fixText(body);
-      if (count > 0) {
-        writeFileSync(file, bom + text, "utf8");
-        console.log(`${file}: ${count}`);
-        totalFixed += count;
+    let buf;
+    try {
+      buf = readFileSync(file);
+    } catch {
+      continue;
+    }
+    if (isBinary(buf)) continue;
+
+    const { bom, text, eol } = decode(buf);
+    // Work in \n-normalized form for rules; re-apply EOL on write.
+    const normalizedEol = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const hits = findMatches(normalizedEol);
+    if (hits.length === 0) continue;
+
+    if (check && !fix) {
+      const rel = relative(process.cwd(), file) || file;
+      for (const h of hits) {
+        console.log(`${rel}:${h.line}:${h.col}`);
       }
-    } else {
-      allHits.push(...findHits(file, body));
+      exitCode = 1;
+      dirtyFiles += 1;
+      dirtyCount += hits.length;
+      continue;
+    }
+
+    if (fix) {
+      const fixed = replaceEm(normalizedEol);
+      const out = bom + (eol === "\n" ? fixed : fixed.replace(/\n/g, eol));
+      writeFileSync(file, out, "utf8");
+      const rel = relative(process.cwd(), file) || file;
+      const n = hits.length;
+      console.log(`${rel}: ${n}`);
+      dirtyFiles += 1;
+      dirtyCount += n;
     }
   }
 
-  if (doFix) {
-    console.log(`Fixed ${totalFixed} em dash(es) across repo.`);
-    return;
+  if (fix) {
+    console.log(`Fixed ${dirtyCount} em dash(es) in ${dirtyFiles} file(s).`);
+  } else if (exitCode !== 0) {
+    console.error(
+      `Found ${dirtyCount} em dash(es) in ${dirtyFiles} file(s). Run: npm run fix:dashes`,
+    );
   }
 
-  for (const h of allHits) {
-    console.error(`${h.file}:${h.line}:${h.col}: em dash (${h.match})`);
-  }
-  if (allHits.length > 0) {
-    console.error(
-      `\nFound ${allHits.length} em dash(es). Run: npm run fix:dashes`,
-    );
-    process.exit(1);
-  }
+  process.exit(exitCode);
 }
 
 main();
