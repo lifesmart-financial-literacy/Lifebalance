@@ -1,0 +1,9 @@
+# Local Pages Functions secrets for `wrangler pages dev`.
+# Copy to `.dev.vars` (gitignored). Never put production keys here.
+
+# Comma-separated keys allowed for Authorization: Bearer / X-API-Key.
+ANALYTICS_API_KEY=
+
+# Optional central introspect (accounts.lifesmartfinance.com). Both required to enable.
+LIFESMART_KEYS_INTROSPECT_URL=
+LIFESMART_KEYS_APP_TOKEN=

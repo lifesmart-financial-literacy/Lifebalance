@@ -9,6 +9,11 @@ import Page4 from './pages/Page4';
 import Page5 from './pages/Page5';
 import LifeBalanceHeader from './components/LifeBalanceHeader';
 import { track } from '../lib/lifesmart-analytics';
+import {
+  maybeRecordClassLaunch,
+  recordFirstPartyEvents,
+  resolveToolEntry,
+} from '../firstPartyAnalytics';
 import { LIFE_AREAS } from './lifeAreas';
 
 
@@ -37,29 +42,29 @@ const LifeBalance = () => {
     }, 100);
   }, [currentPage]);
 
+  // First-party class launch counter (LifeSmart.live iframe / ?from=lesson).
+  useEffect(() => {
+    maybeRecordClassLaunch();
+  }, []);
+
   // Navigation handlers. Catalogue events only — no PII (scores/labels never sent).
   const TOOL = 'life-balance';
-  const toolEntry = () => {
-    try {
-      const from = new URLSearchParams(window.location.search).get('from');
-      if (from === 'home' || from === 'lesson' || from === 'link') return from;
-    } catch {
-      /* ignore */
-    }
-    return 'direct';
-  };
   const handleWelcomeNext = () => {
     startedAt.current = Date.now();
-    track('tool_started', { tool: TOOL, entry: toolEntry() });
+    const entry = resolveToolEntry();
+    track('tool_started', { tool: TOOL, entry });
+    recordFirstPartyEvents([{ name: 'tool_started', entry }]);
     setCurrentPage(2);
   };
   const handlePage2Submit = (scores) => {
     track('tool_step_completed', { tool: TOOL, step: 1, step_count: 3 });
+    recordFirstPartyEvents([{ name: 'tool_step_completed' }]);
     setBaseScores(scores);
     setCurrentPage(3);
   };
   const handlePage3Submit = (scores) => {
     track('tool_step_completed', { tool: TOOL, step: 2, step_count: 3 });
+    recordFirstPartyEvents([{ name: 'tool_step_completed' }]);
     setCashScores(scores);
     setCurrentPage(4);
   };
@@ -71,6 +76,11 @@ const LifeBalance = () => {
       steps: 3,
     });
     track('feature_used', { feature: 'snapshot', action: 'view' });
+    recordFirstPartyEvents([
+      { name: 'tool_step_completed' },
+      { name: 'tool_completed' },
+      { name: 'feature_used' },
+    ]);
     setTimeScores(scores);
     setCurrentPage(5);
   };

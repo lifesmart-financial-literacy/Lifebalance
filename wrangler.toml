@@ -1,0 +1,19 @@
+# Cloudflare Pages project `lifebalance`.
+# Bindings and secrets are configured in the Cloudflare dashboard (or via the
+# central lifesmart-platform keys CLI). Do not put real IDs or secrets here.
+#
+# Local: `npx wrangler pages dev build --kv ANALYTICS` after `npm run build`,
+# with `.dev.vars` copied from `.dev.vars.example`.
+
+name = "lifebalance"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "build"
+
+# Placeholder KV binding for first-party aggregate counters.
+# Create a KV namespace in the Cloudflare dashboard, then set the real id on the
+# Pages project binding named ANALYTICS (do not commit real namespace IDs if your
+# org treats them as sensitive; placeholders are fine in-repo).
+[[kv_namespaces]]
+binding = "ANALYTICS"
+id = "00000000000000000000000000000000"
+preview_id = "00000000000000000000000000000000"

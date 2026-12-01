@@ -4,9 +4,18 @@ import LifeBalance from './LifeBalance';
 
 const mockTrack = jest.fn();
 const mockNavigate = jest.fn();
+const mockRecordFirstPartyEvents = jest.fn();
+const mockMaybeRecordClassLaunch = jest.fn();
+const mockResolveToolEntry = jest.fn(() => 'direct');
 
 jest.mock('../lib/lifesmart-analytics', () => ({
   track: (...args) => mockTrack(...args),
+}));
+
+jest.mock('../firstPartyAnalytics', () => ({
+  recordFirstPartyEvents: (...args) => mockRecordFirstPartyEvents(...args),
+  maybeRecordClassLaunch: (...args) => mockMaybeRecordClassLaunch(...args),
+  resolveToolEntry: (...args) => mockResolveToolEntry(...args),
 }));
 
 jest.mock(
@@ -40,6 +49,10 @@ jest.mock('./components/LifeBalanceHeader', () => () => <div>Header</div>);
 beforeEach(() => {
   mockTrack.mockClear();
   mockNavigate.mockClear();
+  mockRecordFirstPartyEvents.mockClear();
+  mockMaybeRecordClassLaunch.mockClear();
+  mockResolveToolEntry.mockReset();
+  mockResolveToolEntry.mockReturnValue('direct');
   window.history.replaceState({}, '', '/');
 });
 
@@ -53,9 +66,14 @@ test('fires tool_started with entry direct when starting the journey', async () 
     tool: 'life-balance',
     entry: 'direct',
   });
+  expect(mockRecordFirstPartyEvents).toHaveBeenCalledWith([
+    { name: 'tool_started', entry: 'direct' },
+  ]);
+  expect(mockMaybeRecordClassLaunch).toHaveBeenCalled();
 });
 
 test('fires tool_started with entry home when ?from=home', async () => {
+  mockResolveToolEntry.mockReturnValue('home');
   window.history.replaceState({}, '', '/?from=home');
   render(<LifeBalance />);
 
