@@ -37,11 +37,20 @@ const LifeBalance = () => {
     }, 100);
   }, [currentPage]);
 
-  // Navigation handlers
+  // Navigation handlers. Catalogue events only — no PII (scores/labels never sent).
   const TOOL = 'life-balance';
+  const toolEntry = () => {
+    try {
+      const from = new URLSearchParams(window.location.search).get('from');
+      if (from === 'home' || from === 'lesson' || from === 'link') return from;
+    } catch {
+      /* ignore */
+    }
+    return 'direct';
+  };
   const handleWelcomeNext = () => {
     startedAt.current = Date.now();
-    track('tool_started', { tool: TOOL, entry: 'direct' });
+    track('tool_started', { tool: TOOL, entry: toolEntry() });
     setCurrentPage(2);
   };
   const handlePage2Submit = (scores) => {
@@ -61,6 +70,7 @@ const LifeBalance = () => {
       duration_s: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
       steps: 3,
     });
+    track('feature_used', { feature: 'snapshot', action: 'view' });
     setTimeScores(scores);
     setCurrentPage(5);
   };

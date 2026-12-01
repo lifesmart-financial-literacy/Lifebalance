@@ -32,9 +32,13 @@ None. No SSO, no Neon, no Firebase, no feature flags, no Stripe.
 
 ## Analytics
 
-Consent-gated package. GitHub variable `GA_MEASUREMENT_ID` is
-`G-GRWNK02CK5` (`REACT_APP_GA_MEASUREMENT_ID` in `.env.example`). Optional
-`REACT_APP_CF_BEACON_TOKEN`.
+Consent-gated package (`@lifesmart-financial-literacy/analytics@0.1.3`,
+vendored under `src/lib/lifesmart-analytics/`). Production builds bake
+`REACT_APP_GA_MEASUREMENT_ID=G-GRWNK02CK5` from the committed
+`.env.production` (public ID, not a secret). Optional
+`REACT_APP_CF_BEACON_TOKEN` for Cloudflare Web Analytics. GA4 only loads
+after opt-in; iframe embeds count as pupil surfaces and skip third-party
+analytics. There is no first-party `/api` analytics store on this app.
 
 ## Deploy
 
