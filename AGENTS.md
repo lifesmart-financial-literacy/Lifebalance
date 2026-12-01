@@ -1,4 +1,4 @@
-# Life Balance — agent notes
+# Life Balance - agent notes
 
 ## UI and motion
 
@@ -12,3 +12,5 @@ shadcn-vue + Inspira UI + motion-v in Vue; CSS motion utilities for the
 accounts HTML app). Use LifeSmart tokens. Respect `prefers-reduced-motion`,
 animate only `transform` and `opacity`, prefer skeletons to spinners, and
 add page transitions and button/card micro-interactions.
+
+Never write the em dash character in code, comments, docs, commit messages or UI copy. Use a hyphen (-), a comma, a colon or two sentences instead. Run `npm run fix:dashes` if any slip in.
