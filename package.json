@@ -25,6 +25,7 @@
     "start": "node scripts/with-app-version.cjs react-scripts start",
     "build": "node scripts/with-app-version.cjs react-scripts build",
     "test": "react-scripts test",
+    "test:analytics-api": "node --test functions/_lib/*.test.js",
     "lint": "eslint src",
     "eject": "react-scripts eject"
   },

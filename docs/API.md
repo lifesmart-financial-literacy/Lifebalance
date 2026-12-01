@@ -1,5 +1,12 @@
 # LifeBalance API Documentation
 
+## HTTP Analytics API
+
+Production exposes a key-protected, read-only Analytics API on Cloudflare
+Pages Functions under `/api/analytics/v1`. See
+[ANALYTICS-API.md](./ANALYTICS-API.md) for auth, metrics (`plans_created`,
+`plans_completed`, `class_launches`), curl examples, and secret names.
+
 ## Overview
 
 LifeBalance is a React-based life assessment application that provides a comprehensive interface for users to evaluate their life satisfaction across multiple areas and explore the impact of additional resources.

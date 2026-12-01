@@ -17,10 +17,12 @@ uses the production URL.
 
 Stack: Create React App (`react-scripts`). Hosted on **Cloudflare Pages**
 project `lifebalance` (subdomain `lifebalance-5mw.pages.dev`) with the
-custom domain above. This repo has no wrangler file and no Cloudflare
-GitHub secrets. Deploys are the Cloudflare dashboard Git integration on
-`master` from `lifesmart-financial-literacy/Lifebalance` (build command
+custom domain above. `wrangler.toml` declares the Pages output dir and the
+`ANALYTICS` KV binding placeholder; secrets are not stored in this GitHub
+repo. Deploys are the Cloudflare dashboard Git integration on `master` from
+`lifesmart-financial-literacy/Lifebalance` (build command
 `npm install && npm run build`, output `build/`, preview deployments on).
+Pages Functions under `functions/` serve `/api/*`.
 
 Older `docs/DEPLOYMENT.md` material about Netlify, Vercel, GitHub Pages and
 Firebase Hosting is **historical generic advice**, not how LifeSmart hosts
@@ -28,7 +30,9 @@ this app today.
 
 ## Data, auth, flags, Stripe
 
-None. No SSO, no Neon, no Firebase, no feature flags, no Stripe.
+No SSO, Neon app DB, Firebase, feature flags, or Stripe. First-party
+analytics aggregates (counts only) live in the Pages KV binding
+`ANALYTICS`. Login is unchanged (there is none).
 
 ## Analytics
 
@@ -38,7 +42,9 @@ vendored under `src/lib/lifesmart-analytics/`). Production builds bake
 `.env.production` (public ID, not a secret). Optional
 `REACT_APP_CF_BEACON_TOKEN` for Cloudflare Web Analytics. GA4 only loads
 after opt-in; iframe embeds count as pupil surfaces and skip third-party
-analytics. There is no first-party `/api` analytics store on this app.
+analytics. The browser also posts catalogue events to
+`POST /api/analytics/collect` (aggregate counters in KV). The read-only
+Analytics API is documented in [ANALYTICS-API.md](./ANALYTICS-API.md).
 
 ## Deploy
 
@@ -56,6 +62,18 @@ npm start
 
 ## Secrets and env (names only)
 
-`.env.example`: `REACT_APP_GA_MEASUREMENT_ID`, `REACT_APP_CF_BEACON_TOKEN`.
-GitHub variable: `GA_MEASUREMENT_ID`. No Cloudflare secrets are stored in
-this GitHub repo.
+`.env.example`: `REACT_APP_GA_MEASUREMENT_ID`, `REACT_APP_CF_BEACON_TOKEN`,
+plus placeholders `ANALYTICS_API_KEY`, `LIFESMART_KEYS_INTROSPECT_URL`,
+`LIFESMART_KEYS_APP_TOKEN` (server-side; set on Pages, not baked into the
+SPA). GitHub variable: `GA_MEASUREMENT_ID`.
+
+Cloudflare Pages project `lifebalance`:
+
+| Name | Kind | Where to set |
+| --- | --- | --- |
+| `ANALYTICS_API_KEY` | Secret | Pages → Settings → Environment variables (Encrypt), or `wrangler pages secret put ANALYTICS_API_KEY --project-name lifebalance` (central keys CLI `push`) |
+| `LIFESMART_KEYS_INTROSPECT_URL` | Env (optional) | Same Pages settings |
+| `LIFESMART_KEYS_APP_TOKEN` | Secret (optional) | Same Pages settings |
+| `ANALYTICS` | KV binding | Pages → Settings → Bindings → KV namespace |
+
+Do not commit real keys. No Cloudflare secrets are stored in this GitHub repo.

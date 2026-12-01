@@ -19,6 +19,8 @@
 
 Suite infrastructure (current Cloudflare Pages hosting and deploys): [docs/LIFESMART-INFRASTRUCTURE.md](docs/LIFESMART-INFRASTRUCTURE.md).
 
+Read-only Analytics API (Pages Functions): [docs/ANALYTICS-API.md](docs/ANALYTICS-API.md).
+
 ## Getting started
 
 ```sh
@@ -28,7 +30,9 @@ npm run dev
 
 `npm run setup` checks your Node and npm versions, installs dependencies, and creates `.env` from the committed template without overwriting a file you already have. Then open http://localhost:3000.
 
-Analytics IDs in `.env` are optional. No test login is required.
+Analytics IDs in `.env` are optional. No test login is required. Server-side
+`ANALYTICS_API_KEY` is for the Pages Function only (see `.env.example` /
+`.dev.vars.example`); never bake it into the React app.
 
 ## 🚀 Overview
 
