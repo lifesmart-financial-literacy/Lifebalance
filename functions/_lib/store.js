@@ -25,7 +25,7 @@ async function incr(kv, key, by = 1) {
 
 /**
  * Map a collect payload event into metric + event counter increments.
- * Aggregates only — never stores props beyond closed enums used for metric routing.
+ * Aggregates only - never stores props beyond closed enums used for metric routing.
  */
 export function incrementsForCollectEvent(event) {
   const name = event?.name;
