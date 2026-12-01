@@ -92,12 +92,14 @@ const Page5 = ({
       link.download = `life-balance-snapshot-${new Date().toISOString().split('T')[0]}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
+      track('result_exported', { tool: 'life-balance', format: 'image' });
     } catch (error) {
       console.error('Error generating image:', error);
       // Ensure export attribute is removed even on error
       if (pageRef.current) {
         pageRef.current.removeAttribute('data-exporting');
       }
+      track('tool_error', { tool: 'life-balance', code: 'export-image-failed' });
       alert('Failed to generate image. Please try again.');
     }
   };
@@ -185,12 +187,14 @@ const Page5 = ({
       }
       
       pdf.save(`life-balance-snapshot-${new Date().toISOString().split('T')[0]}.pdf`);
+      track('result_exported', { tool: 'life-balance', format: 'pdf' });
     } catch (error) {
       console.error('Error generating PDF:', error);
       // Ensure export attribute is removed even on error
       if (pageRef.current) {
         pageRef.current.removeAttribute('data-exporting');
       }
+      track('tool_error', { tool: 'life-balance', code: 'export-pdf-failed' });
       alert('Failed to generate PDF. Please try again.');
     }
   };
@@ -293,7 +297,6 @@ const Page5 = ({
         <button 
           className="snapshot-download-btn snapshot-download-image"
           onClick={() => {
-            track('result_exported', { tool: 'life-balance', format: 'image' });
             downloadAsImage();
           }}
         >
@@ -302,7 +305,6 @@ const Page5 = ({
         <button 
           className="snapshot-download-btn snapshot-download-pdf"
           onClick={() => {
-            track('result_exported', { tool: 'life-balance', format: 'pdf' });
             downloadAsPDF();
           }}
         >

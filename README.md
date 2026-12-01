@@ -246,11 +246,14 @@ The application is fully responsive and optimized for:
 
 ## 📈 Analytics
 
-Analytics is off unless `REACT_APP_GA_MEASUREMENT_ID` (GA4) or `REACT_APP_CF_BEACON_TOKEN`
-(Cloudflare Web Analytics, cookieless) is set at build time. GA4 loads only after the visitor
-opts in, sends a redacted page path and a few typed events (`tool_started`,
-`tool_step_completed`, `tool_completed`, `result_exported`), and never runs when the app is
-embedded in an iframe such as a classroom lesson. The code is a generated copy of
+Production builds bake `REACT_APP_GA_MEASUREMENT_ID=G-GRWNK02CK5` from the committed
+`.env.production` (public ID). Local/dev stays off unless you set the same var (or
+`REACT_APP_CF_BEACON_TOKEN` for Cloudflare Web Analytics) in `.env`. GA4 loads only after
+the visitor opts in, sends a redacted page path and typed catalogue events
+(`page_view`, `tool_started`, `tool_step_completed`, `tool_completed`, `feature_used`,
+`result_exported`, `tool_error`), and never runs when the app is embedded in an iframe
+such as a classroom lesson. No auth or lessons here, so `login` / `sign_up` /
+`lesson_completed` are not fired. The helper is a generated copy of
 `lifesmart-platform` `packages/analytics` in `src/lib/lifesmart-analytics/`; do not edit it by hand.
 
 ## 🧪 Testing

@@ -22,10 +22,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Local env files (templates stay tracked)
+# Local env files (templates and the public production GA ID stay tracked)
 .env
 .env.*
 !.env.example
+!.env.production
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
