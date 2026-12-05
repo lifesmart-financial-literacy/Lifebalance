@@ -993,4 +993,153 @@
     border-radius: clamp(16px, 3.5vw, 28px);
     font-size: clamp(1.1rem, 2.8vw, 1.4rem);
   }
+}
+
+/* Keep the snapshot inside the column. Viewport-based padding was
+   collapsing the score cards on a desktop window. */
+.page5-container,
+.snapshot-actions-panel {
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0.25rem 0 1.5rem;
+  min-height: 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.snapshot-averages-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0 0 1.25rem;
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.snapshot-average-col {
+  min-width: 0;
+  overflow: hidden;
+  padding: 1rem 0.6rem;
+  cursor: default;
+}
+
+.snapshot-average-col::before,
+.snapshot-jump-box::before,
+.snapshot-average-value::before,
+.snapshot-average-value::after,
+.snapshot-action-card::before,
+.snapshot-download-btn::before {
+  display: none;
+}
+
+.snapshot-average-col:hover {
+  transform: none;
+}
+
+.snapshot-average-label,
+.snapshot-average-value {
+  width: auto;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.snapshot-average-label {
+  font-size: 0.95rem;
+  margin-bottom: 0.4rem;
+}
+
+.snapshot-average-value {
+  font-size: 1.7rem;
+}
+
+.snapshot-jumps-row,
+.snapshot-actions-row,
+.page5-title,
+.page5-desc,
+.snapshot-key-takeaway {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.snapshot-jumps-row,
+.snapshot-actions-row {
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.snapshot-jump-box,
+.snapshot-action-card,
+.snapshot-key-takeaway {
+  padding: 1.15rem 1.15rem;
+  overflow: hidden;
+  cursor: default;
+}
+
+.snapshot-jump-box:hover,
+.snapshot-key-takeaway:hover,
+.snapshot-key-takeaway:active {
+  transform: none;
+}
+
+.snapshot-jump-value {
+  margin-top: 0.45rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.snapshot-section-divider {
+  margin: 1.5rem 0 0.85rem;
+  width: 100%;
+}
+
+.snapshot-section-divider::before {
+  display: none;
+}
+
+.snapshot-section-title {
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+  font-size: 1.25rem;
+}
+
+.snapshot-key-takeaway,
+.snapshot-action-card {
+  text-align: left;
+  font-style: normal;
+  line-height: 1.55;
+  font-size: 1rem;
+}
+
+.snapshot-download-row {
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.snapshot-download-btn {
+  padding: 0.9rem 1.15rem;
+  border-radius: 12px;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.snapshot-restart-btn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.snapshot-actions-panel .snapshot-section-divider {
+  text-align: center;
 } 

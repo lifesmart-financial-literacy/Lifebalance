@@ -8,13 +8,25 @@ import {
   MdHome, 
   MdVolunteerActivism, 
   MdCheckCircle,
-  MdStar,
   MdAttachMoney,
   MdSchool
 } from 'react-icons/md';
 import '../styles/Page3.css';
 import '../styles/buttons.css';
 import { areasWith } from '../lifeAreas';
+import { scrollLatestCard } from '../scrollCard';
+
+function scoresFromBase(baseScores) {
+  return LIFE_AREAS.map((_, i) => (typeof baseScores[i] === 'number' ? baseScores[i] : 5));
+}
+
+function previousThumb(props, state) {
+  return (
+    <div {...props} tabIndex={-1} aria-hidden="true" className="page2-slider-thumb page3-prev-thumb">
+      <span className="page2-slider-value-inside page3-prev-value">{state.valueNow}</span>
+    </div>
+  );
+}
 
 const LIFE_AREAS = areasWith({
   health: {
@@ -49,12 +61,16 @@ const LIFE_AREAS = areasWith({
 
 const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
   const [tutorialStep, setTutorialStep] = useState(0);
-  const [newScores, setNewScores] = useState(Array(LIFE_AREAS.length).fill(5));
+  const [newScores, setNewScores] = useState(() => scoresFromBase(baseScores));
   const [revealed, setRevealed] = useState(1);
-
   useEffect(() => {
     if (onStepChange && tutorialStep > 0) onStepChange(revealed);
   }, [revealed, onStepChange, tutorialStep]);
+
+  useEffect(() => {
+    if (tutorialStep === 0) return;
+    scrollLatestCard('.page2-card');
+  }, [revealed, tutorialStep]);
 
   const handleSliderChange = (idx, value) => {
     const updated = [...newScores];
@@ -62,37 +78,14 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
     setNewScores(updated);
   };
 
-  const handleSliderRelease = (idx, value) => {
-    // Auto-advance to next card when slider is released (but not on the last card)
+  const revealNext = (idx) => {
     if (idx === revealed - 1 && revealed < LIFE_AREAS.length) {
-      const nextRevealed = revealed + 1;
-      setRevealed(nextRevealed);
-      
-      // Smart scroll to show the newly revealed card
-      setTimeout(() => {
-        const cards = document.querySelectorAll('.page2-card');
-        if (cards.length > 0) {
-          const lastVisibleCard = cards[nextRevealed - 1]; // Index of the newly revealed card
-          if (lastVisibleCard) {
-            // Calculate position to show the card with some padding
-            const cardTop = lastVisibleCard.offsetTop;
-            const cardHeight = lastVisibleCard.offsetHeight;
-            const viewportHeight = window.innerHeight;
-            const scrollTarget = cardTop - (viewportHeight / 2) + (cardHeight / 2);
-            
-            // Ensure we don't scroll past the top
-            const finalScrollTarget = Math.max(0, scrollTarget);
-            
-            window.scrollTo({
-              top: finalScrollTarget,
-              behavior: 'smooth'
-            });
-          }
-        }
-      }, 100); // Small delay to ensure the new card is rendered
+      setRevealed(revealed + 1);
     }
-    
-    // Remove auto-submission - users must click the complete button
+  };
+
+  const handleSliderRelease = (idx) => {
+    revealNext(idx);
   };
 
   // Only show the tutorial slide if tutorialStep === 0
@@ -122,29 +115,8 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
             width: '200%',
             height: '200%',
             background: 'radial-gradient(circle, rgba(183, 155, 255, 0.1) 0%, transparent 70%)',
-            animation: 'pulse 3s ease-in-out infinite'
-          }}></div>
-          
-          <div style={{
-            position: 'absolute',
-            top: '20%',
-            right: '10%',
-            width: '60px',
-            height: '60px',
-            background: 'rgba(183, 155, 255, 0.2)',
-            borderRadius: '50%',
-            animation: 'float 4s ease-in-out infinite'
-          }}></div>
-          
-          <div style={{
-            position: 'absolute',
-            bottom: '30%',
-            left: '15%',
-            width: '40px',
-            height: '40px',
-            background: 'rgba(97, 161, 255, 0.2)',
-            borderRadius: '50%',
-            animation: 'float 5s ease-in-out infinite reverse'
+            animation: 'pulse 3s ease-in-out infinite',
+            pointerEvents: 'none'
           }}></div>
           
           <div style={{
@@ -181,11 +153,9 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
 
   return (
     <div className="page2-form">
-      <h2 className="page2-title">For each area, ask yourself: if you put extra money into it, what score do you think you could reach?</h2>
+        <h2 className="page2-title">If you put extra money into each area, what score could you reach?</h2>
       <p className="page2-desc">
-        Now slide to rate what you think your score in each factor will be from
-        <br/>
-        <b style={{fontWeight: 700}}>0 (needs work) to 10 (thriving).</b>
+        Slide from <b style={{fontWeight: 700}}>0 (needs work)</b> to <b style={{fontWeight: 700}}>10 (thriving)</b>. The top slider is the score you just gave. Move the one labeled with extra money.
       </p>
       <div className="page2-cards-wrapper" style={{position: 'relative'}}>
         {LIFE_AREAS.slice(0, revealed).map((area, idx) => {
@@ -202,7 +172,7 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
                 {area.label}
               </div>
               <div className="page2-card-prompt">{area.prompt}</div>
-              <div className="page3-prev-label">Previous Selection</div>
+              <div className="page3-prev-label">Previous selection</div>
               <div className="page2-slider-row">
                 <div style={{position: 'relative', width: '100%', height: '44px'}}>
                   <ReactSlider
@@ -213,11 +183,7 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
                     className="page2-slider page3-prev-slider"
                     thumbClassName="page2-slider-thumb page3-prev-thumb"
                     trackClassName="page2-slider-track"
-                    renderThumb={(props, state) => (
-                      <div {...props} className="page2-slider-thumb page3-prev-thumb">
-                        <span className="page2-slider-value-inside page3-prev-value">{state.valueNow}</span>
-                      </div>
-                    )}
+                    renderThumb={previousThumb}
                     renderTrack={(props, state) => (
                       <div {...props} className={`page2-slider-track ${state.index === 0 ? 'filled' : 'unfilled'} page3-prev-track`}></div>
                     )}
@@ -228,14 +194,16 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
                   <span className="page2-slider-label">Thriving (10)</span>
                 </div>
               </div>
+              <div className="page3-prev-label">With extra money</div>
               <div className="page2-slider-row">
                 <div style={{position: 'relative', width: '100%', height: '44px'}}>
                   <ReactSlider
                     min={0}
                     max={10}
                     value={newScores[idx]}
+                    ariaLabel={`${area.label}, with extra money`}
                     onChange={(value) => handleSliderChange(idx, value)}
-                    onAfterChange={(value) => handleSliderRelease(idx, value)}
+                    onAfterChange={() => handleSliderRelease(idx)}
                     className="page2-slider"
                     thumbClassName="page2-slider-thumb"
                     trackClassName="page2-slider-track"
@@ -258,29 +226,20 @@ const Page3 = ({ baseScores = [], onSubmit, onStepChange }) => {
           );
         })}
       </div>
-      {/* Show next button when all cards are revealed */}
-      {revealed === LIFE_AREAS.length && (
-        <button 
-          type="button" 
-          className="btn btn-primary-active page2-complete-btn"
-          onClick={() => onSubmit && onSubmit(newScores)}
-        >
-          <MdCheckCircle style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-          Next
-        </button>
-      )}
-      {/* <button type="submit" className="btn btn-primary-active page2-next-btn page2-next-btn-absolute">
-        {revealed < LIFE_AREAS.length ? 'Next' : 'Complete'}
-      </button> */}
-      {/* Show the Remember box only for the first question */}
-      {revealed === 1 && (
-        <div className="page2-remember">
-          <MdStar style={{ marginRight: '8px', verticalAlign: 'middle', color: '#B79BFF' }} />
-          <b>Remember</b><br/>
-          Let the question under each heading guide your reflection<br/>
-          <span className="page2-desc-em">There are no right answers here.</span>
-        </div>
-      )}
+      <button
+        type="button"
+        className="btn btn-primary-active page2-complete-btn"
+        onClick={() => {
+          if (revealed < LIFE_AREAS.length) {
+            revealNext(revealed - 1);
+          } else if (onSubmit) {
+            onSubmit(newScores);
+          }
+        }}
+      >
+        <MdCheckCircle style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+        {revealed < LIFE_AREAS.length ? 'Next area' : 'Next'}
+      </button>
     </div>
   );
 };

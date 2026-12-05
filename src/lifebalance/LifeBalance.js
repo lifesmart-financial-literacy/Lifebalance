@@ -15,18 +15,31 @@ import {
   resolveToolEntry,
 } from '../firstPartyAnalytics';
 import { LIFE_AREAS } from './lifeAreas';
+import { clearSession, readSession, writeSession } from './session';
 
+
+const EMPTY_SESSION = {
+  currentPage: 1,
+  baseScores: [],
+  cashScores: [],
+  timeScores: [],
+};
 
 const LifeBalance = () => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [baseScores, setBaseScores] = useState([]); // Page 2
-  const [cashScores, setCashScores] = useState([]); // Page 3
-  const [timeScores, setTimeScores] = useState([]); // Page 4
+  const saved = useRef(readSession());
+  const [currentPage, setCurrentPage] = useState(saved.current?.currentPage || 1);
+  const [baseScores, setBaseScores] = useState(saved.current?.baseScores || []); // Page 2
+  const [cashScores, setCashScores] = useState(saved.current?.cashScores || []); // Page 3
+  const [timeScores, setTimeScores] = useState(saved.current?.timeScores || []); // Page 4
   const [page2Step, setPage2Step] = useState(1); // For progressive reveal
   const [page3Step, setPage3Step] = useState(1); // For progressive reveal on Page 3
   const [page4Step, setPage4Step] = useState(1); // For progressive reveal on Page 4
   const navigate = useNavigate();
   const startedAt = useRef(null);
+
+  useEffect(() => {
+    writeSession({ currentPage, baseScores, cashScores, timeScores });
+  }, [currentPage, baseScores, cashScores, timeScores]);
 
   // Scroll to top when page changes
   useEffect(() => {
@@ -84,8 +97,16 @@ const LifeBalance = () => {
     setTimeScores(scores);
     setCurrentPage(5);
   };
-  const handlePage5Submit = () => {
-    // End of flow or redirect
+  const handleRestart = () => {
+    clearSession();
+    setBaseScores(EMPTY_SESSION.baseScores);
+    setCashScores(EMPTY_SESSION.cashScores);
+    setTimeScores(EMPTY_SESSION.timeScores);
+    setPage2Step(1);
+    setPage3Step(1);
+    setPage4Step(1);
+    startedAt.current = null;
+    setCurrentPage(1);
     navigate('/');
   };
 
@@ -133,21 +154,21 @@ const LifeBalance = () => {
   biggestMoney.action = moneyActions[biggestMoney.area] || '';
   biggestTime.action = timeActions[biggestTime.area] || '';
 
-  // Calculate currentStep for progress bar
+  // Area counter for the rating steps only. Welcome and the snapshot
+  // are not questions, and each rating step names itself so the count
+  // restarting at 1 is not mistaken for the start of the whole journey.
+  let stageLabel = null;
   let currentStep = 1;
-  let totalSteps = 7;
+  const totalSteps = 7;
   if (currentPage === 2) {
+    stageLabel = 'Now';
     currentStep = page2Step;
-    totalSteps = 7;
   } else if (currentPage === 3) {
+    stageLabel = 'Money';
     currentStep = page3Step;
-    totalSteps = 7;
   } else if (currentPage === 4) {
+    stageLabel = 'Time';
     currentStep = page4Step;
-    totalSteps = 7;
-  } else if (currentPage === 5) {
-    currentStep = 7;
-    totalSteps = 7;
   }
 
   const renderPage = () => {
@@ -161,7 +182,7 @@ const LifeBalance = () => {
       case 4:
         return <Page4 baseScores={baseScores} onFinish={handlePage4Submit} onStepChange={setPage4Step} />;
       case 5:
-        return <Page5 averages={averages} biggestMoney={biggestMoney} biggestTime={biggestTime} onSubmit={handlePage5Submit} />;
+        return <Page5 averages={averages} biggestMoney={biggestMoney} biggestTime={biggestTime} onRestart={handleRestart} />;
       default:
         return <WelcomePage onNext={handleWelcomeNext} />;
     }
@@ -169,7 +190,7 @@ const LifeBalance = () => {
 
   return (
     <div className="lifebalance-container">
-      <LifeBalanceHeader currentStep={currentStep} totalSteps={totalSteps} />
+      <LifeBalanceHeader stageLabel={stageLabel} currentStep={currentStep} totalSteps={totalSteps} />
       <div className="lifebalance-content">
         {renderPage()}
       </div>

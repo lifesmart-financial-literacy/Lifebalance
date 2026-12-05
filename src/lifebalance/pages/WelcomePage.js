@@ -19,9 +19,9 @@ const WelcomePage = ({ onNext }) => {
           Are you ready?
         </h1>
         <p className="journey-description">
-          This takes less than 3 minutes. No right answers.
+          This takes less than 3 minutes.
           <br />
-          Just honest reflection.
+          No right answers. Just honest reflection.
         </p>
         <button 
           className="btn btn-primary-active"
@@ -29,6 +29,13 @@ const WelcomePage = ({ onNext }) => {
         >
           <MdPlayArrow style={{ marginRight: '8px', verticalAlign: 'middle' }} />
           Start my journey
+        </button>
+        <button
+          type="button"
+          className="welcome-back"
+          onClick={() => setShowJourneyScreen(false)}
+        >
+          Back
         </button>
       </div>
     );
@@ -65,11 +72,12 @@ const WelcomePage = ({ onNext }) => {
         </div>
 
         <button 
-          className="btn btn-primary-inactive"
+          type="button"
+          className="btn btn-primary-active"
           onClick={() => setShowJourneyScreen(true)}
         >
           <MdPlayArrow style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-          Lets Begin
+          Let's Begin
         </button>
       </div>
     </div>

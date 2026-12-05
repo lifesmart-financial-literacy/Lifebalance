@@ -14,6 +14,7 @@ import {
 import '../styles/Page2.css';
 import '../styles/buttons.css';
 import { areasWith } from '../lifeAreas';
+import { scrollLatestCard } from '../scrollCard';
 
 const LIFE_AREAS = areasWith({
   health: {
@@ -50,10 +51,13 @@ const Page2 = ({ onSubmit, onStepChange }) => {
   const [scores, setScores] = useState(Array(LIFE_AREAS.length).fill(5));
   const [revealed, setRevealed] = useState(1);
   const [newlyRevealedCard, setNewlyRevealedCard] = useState(null);
-
   React.useEffect(() => {
     if (onStepChange) onStepChange(revealed);
   }, [revealed, onStepChange]);
+
+  React.useEffect(() => {
+    scrollLatestCard('.page2-card');
+  }, [revealed]);
 
   // Clear the newly revealed card after animation completes
   React.useEffect(() => {
@@ -71,47 +75,24 @@ const Page2 = ({ onSubmit, onStepChange }) => {
     setScores(newScores);
   };
 
-  const handleSliderRelease = (idx, value) => {
-    // Auto-advance to next card when slider is released (but not on the last card)
+  const revealNext = (idx) => {
     if (idx === revealed - 1 && revealed < LIFE_AREAS.length) {
-      const nextRevealed = revealed + 1;
-      setRevealed(nextRevealed);
-      // Set the newly revealed card index
-      setNewlyRevealedCard(nextRevealed - 1);
-      
-      // Smart scroll to show the newly revealed card
-      setTimeout(() => {
-        const cards = document.querySelectorAll('.page2-card');
-        if (cards.length > 0) {
-          const lastVisibleCard = cards[nextRevealed - 1]; // Index of the newly revealed card
-          if (lastVisibleCard) {
-            // Calculate position to show the card with some padding
-            const cardTop = lastVisibleCard.offsetTop;
-            const cardHeight = lastVisibleCard.offsetHeight;
-            const viewportHeight = window.innerHeight;
-            const scrollTarget = cardTop - (viewportHeight / 2) + (cardHeight / 2);
-            
-            // Ensure we don't scroll past the top
-            const finalScrollTarget = Math.max(0, scrollTarget);
-            
-            window.scrollTo({
-              top: finalScrollTarget,
-              behavior: 'smooth'
-            });
-          }
-        }
-      }, 100); // Small delay to ensure the new card is rendered
+      setRevealed(revealed + 1);
+      setNewlyRevealedCard(revealed);
     }
-    
-    // Remove auto-submission - users must click the complete button
+  };
+
+  const handleSliderRelease = (idx) => {
+    revealNext(idx);
   };
 
   return (
     <div className="page2-form">
-      <h2 className="page2-title">How are you really doing - right now?</h2>
+      <h2 className="page2-title">How are you really doing right now?</h2>
       <p className="page2-desc">
-        Slide to rate each part of your life from<br/>
-        <span className="page2-desc-em">0 <i>(needs attention)</i> to 10 <i>(doing great)</i>.</span>
+        Slide to rate each part of your life from{' '}
+        <span className="page2-desc-em">0 (needs work)</span> to{' '}
+        <span className="page2-desc-em">10 (thriving)</span>.
       </p>
       <div className="page2-cards-wrapper" style={{position: 'relative'}}>
         {LIFE_AREAS.slice(0, revealed).map((area, idx) => {
@@ -134,8 +115,9 @@ const Page2 = ({ onSubmit, onStepChange }) => {
                     min={0}
                     max={10}
                     value={scores[idx]}
+                    ariaLabel={`${area.label}, from 0 needs work to 10 thriving`}
                     onChange={(value) => handleSliderChange(idx, value)}
-                    onAfterChange={(value) => handleSliderRelease(idx, value)}
+                    onAfterChange={() => handleSliderRelease(idx)}
                     className="page2-slider"
                     thumbClassName="page2-slider-thumb"
                     trackClassName="page2-slider-track"
@@ -158,20 +140,6 @@ const Page2 = ({ onSubmit, onStepChange }) => {
           );
         })}
       </div>
-      {/* Show next button when all cards are revealed */}
-      {revealed === LIFE_AREAS.length && (
-        <button 
-          type="button" 
-          className="btn btn-primary-active page2-complete-btn"
-          onClick={() => onSubmit && onSubmit(scores)}
-        >
-          <MdCheckCircle style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-          Next
-        </button>
-      )}
-      {/* <button type="submit" className="btn btn-primary-active page2-next-btn page2-next-btn-absolute">
-        {revealed < LIFE_AREAS.length ? 'Next' : 'Complete'}
-      </button> */}
       {revealed === 1 && (
         <div className="page2-remember">
           <MdStar style={{ marginRight: '8px', verticalAlign: 'middle', color: '#B79BFF' }} />
@@ -180,6 +148,20 @@ const Page2 = ({ onSubmit, onStepChange }) => {
           <span className="page2-desc-em">There are no right answers here.</span>
         </div>
       )}
+      <button
+        type="button"
+        className="btn btn-primary-active page2-complete-btn"
+        onClick={() => {
+          if (revealed < LIFE_AREAS.length) {
+            revealNext(revealed - 1);
+          } else if (onSubmit) {
+            onSubmit(scores);
+          }
+        }}
+      >
+        <MdCheckCircle style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+        {revealed < LIFE_AREAS.length ? 'Next area' : 'Next'}
+      </button>
     </div>
   );
 };

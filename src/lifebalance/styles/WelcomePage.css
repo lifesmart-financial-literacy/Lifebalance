@@ -1,7 +1,10 @@
 .welcome-page {
   text-align: center;
   color: #ffffff;
-  padding: 2rem;
+  padding: 0.5rem 1rem 1.5rem;
+  width: min(640px, 100%);
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .welcome-title {
@@ -9,16 +12,17 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 700;
   font-size: 32px;
-  line-height: 100%;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   text-align: center;
-  margin-bottom: 1.5rem;
+  text-wrap: balance;
+  margin-bottom: 1rem;
 }
 
 .welcome-content {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.25rem;
   align-items: center;
 }
 
@@ -117,8 +121,28 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 2rem;
-  height: 60vh;
+  gap: 1.5rem;
+  min-height: calc(100vh - 10rem);
+}
+
+.welcome-back {
+  background: none;
+  border: none;
+  color: #c8c8d4;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.25rem 0.75rem;
+}
+
+.welcome-back:hover {
+  color: #ffffff;
+}
+
+.welcome-back:focus-visible {
+  outline: 2px solid #64FFD0;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 .journey-title {
@@ -128,7 +152,7 @@
   font-family: 'Urbanist', sans-serif;
   font-weight: 700;
   font-size: 32px;
-  line-height: 100%;
+  line-height: 1.2;
   letter-spacing: 0.02em;
   text-align: center;
   margin: 0;
@@ -209,42 +233,43 @@
 
 @media (min-width: 769px) {
   .welcome-page {
-    padding: 2.5rem;
+    padding: 0.5rem 1.5rem 2rem;
   }
   
   .welcome-title {
-    font-size: 36px;
-    margin-bottom: 2rem;
+    font-size: 32px;
+    margin-bottom: 1rem;
   }
   
   .welcome-description {
-    font-size: 22px;
-    line-height: 36px;
+    font-size: 18px;
+    line-height: 28px;
   }
   
   .welcome-section-container {
-    gap: 2rem;
+    gap: 1rem;
   }
   
   .welcome-section {
-    padding: 2rem;
+    padding: 1.15rem 1.25rem;
   }
   
   .welcome-section h2 {
-    font-size: 26px;
+    font-size: 20px;
+    margin-bottom: 0.4rem;
   }
   
   .welcome-section p {
-    font-size: 22px;
-    line-height: 36px;
+    font-size: 16px;
+    line-height: 24px;
   }
   
   .journey-title {
-    font-size: 36px;
+    font-size: 32px;
   }
   
   .journey-description {
-    font-size: 26px;
-    line-height: 36px;
+    font-size: 20px;
+    line-height: 30px;
   }
 } 

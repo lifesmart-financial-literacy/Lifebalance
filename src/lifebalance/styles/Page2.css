@@ -15,9 +15,10 @@
     font-family: 'Urbanist', sans-serif;
     font-weight: 600;
     font-size: 32px;
-    line-height: 100%;
+    line-height: 1.25;
     letter-spacing: 0.02em;
     text-align: center;
+    text-wrap: balance;
     color: #fff;
   }
 
@@ -410,8 +411,8 @@
   gap: 3rem;
   width: 100%;
   max-width: 700px;
-  margin: 2rem auto 2.5rem auto;
-  padding-bottom: 2rem;
+  margin: 2rem auto 0 auto;
+  padding-bottom: 0;
   min-height: fit-content;
 }
 
@@ -681,7 +682,8 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0;
 }
 
 .page2-card {
@@ -818,16 +820,20 @@
   position: relative;
 }
 
-.page2-slider-label:first-child {
-  position: absolute;
-  left: -40px;
-  transform: translateX(0);
+.page2-slider-labels {
+  position: static;
+  left: auto;
+  right: auto;
+  width: 100%;
+  margin-top: 0.35rem;
 }
 
+.page2-slider-label:first-child,
 .page2-slider-label:last-child {
-  position: absolute;
-  right: 40px;
-  transform: translateX(0);
+  position: static;
+  left: auto;
+  right: auto;
+  transform: none;
 }
 
 .page2-next-btn {
@@ -901,10 +907,10 @@
   
      .page2-cards-wrapper {
      gap: 1rem;
-     margin-bottom: 1.5rem;
+     margin-bottom: 0.75rem;
      width: calc(100% - 2rem);
      max-width: calc(100% - 2rem);
-     padding-bottom: 2rem;
+     padding-bottom: 0;
      margin-left: 1rem;
      margin-right: 1rem;
    }
@@ -997,7 +1003,8 @@
   }
   
   .page2-title {
-    font-size: 32px;
+    font-size: 28px;
+    line-height: 1.25;
     margin-bottom: 1rem;
   }
   
@@ -1010,7 +1017,8 @@
   
   .page2-cards-wrapper {
     gap: 1.5rem;
-    margin-bottom: 2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0;
     width: 100%;
     max-width: 100%;
   }
@@ -1074,6 +1082,25 @@
   .page2-complete-btn {
     padding: 1.25rem 3rem;
     font-size: 1.2rem;
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
   }
+}
+
+.page2-card {
+  cursor: default;
+}
+
+.page2-card:hover,
+.page2-card:active {
+  transform: none;
+}
+
+.page2-slider:hover {
+  transform: none;
+}
+
+.page2-slider-thumb:focus-visible,
+.page2-complete-btn:focus-visible {
+  outline: 2px solid #64FFD0;
+  outline-offset: 3px;
 } 

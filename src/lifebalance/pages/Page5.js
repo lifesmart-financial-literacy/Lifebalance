@@ -15,10 +15,24 @@ import '../styles/Page5.css';
 import { track } from '../../lib/lifesmart-analytics';
 import { getMoneyAction, getTimeAction } from '../advice';
 
+function jumpHeading(value) {
+  if (value > 0) return 'Biggest jump with';
+  if (value < 0) return 'Smallest drop with';
+  return 'No lift from';
+}
+
+function jumpPoints(value) {
+  if (!Number.isFinite(value)) return '';
+  if (value > 0) return `+${value} points`;
+  if (value < 0) return `${value} points`;
+  return '0 points';
+}
+
 const Page5 = ({
   averages = { now: 6.1, money: 7.8, time: 7.3 },
   biggestMoney = { id: 'health', area: 'Health & Well-being', value: 3.0 },
   biggestTime = { id: 'health', area: 'Health & Well-being', value: 2.5 },
+  onRestart,
 }) => {
   const pageRef = useRef(null);
 
@@ -49,7 +63,7 @@ const Page5 = ({
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        logging: true, // Enable logging temporarily for debugging
+        logging: false,
         width: undefined,
         height: undefined,
         scrollX: 0,
@@ -127,7 +141,7 @@ const Page5 = ({
         scale: 2,
         useCORS: true,
         allowTaint: true,
-        logging: true, // Enable logging temporarily for debugging
+        logging: false,
         width: undefined,
         height: undefined,
         scrollX: 0,
@@ -200,12 +214,13 @@ const Page5 = ({
   };
 
   return (
+    <>
     <div className="page5-container custom-layout" ref={pageRef}>
       <h2 className="page5-title snapshot-title">
         Here's your <span className="snapshot-accent">Personal Snapshot</span>
       </h2>
       <p className="page5-desc snapshot-subtitle">
-        On an average, here's how you rate your life
+        On average, here's how you rate your life
       </p>
 
       {/* Three-column average score box */}
@@ -220,14 +235,14 @@ const Page5 = ({
         <div className="snapshot-average-col">
           <div className="snapshot-average-label">
             <MdAttachMoney style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-            with $$$
+            With money
           </div>
           <div className="snapshot-average-value">{averages.money}/10</div>
         </div>
         <div className="snapshot-average-col">
           <div className="snapshot-average-label">
             <MdAccessTime style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-            with Time
+            With time
           </div>
           <div className="snapshot-average-value">{averages.time}/10</div>
         </div>
@@ -238,16 +253,18 @@ const Page5 = ({
         <div className="snapshot-jump-box">
           <div className="snapshot-jump-label">
             <MdTrendingUp style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-            Biggest jump with <span className="money-accent">money</span>
+            {jumpHeading(biggestMoney.value)} <span className="money-accent">money</span>
           </div>
-          <div className="snapshot-jump-area">{biggestMoney.area}</div>
+          <div className="snapshot-jump-area">{biggestMoney.value > 0 || biggestMoney.value < 0 ? biggestMoney.area : 'Every area stays where it is'}</div>
+          <div className="snapshot-jump-value">{jumpPoints(biggestMoney.value)}</div>
         </div>
         <div className="snapshot-jump-box">
           <div className="snapshot-jump-label">
             <MdTrendingUp style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-            Biggest jump with <span className="time-accent">time</span>
+            {jumpHeading(biggestTime.value)} <span className="time-accent">time</span>
           </div>
-          <div className="snapshot-jump-area">{biggestTime.area}</div>
+          <div className="snapshot-jump-area">{biggestTime.value > 0 || biggestTime.value < 0 ? biggestTime.area : 'Every area stays where it is'}</div>
+          <div className="snapshot-jump-value">{jumpPoints(biggestTime.value)}</div>
         </div>
       </div>
 
@@ -286,38 +303,39 @@ const Page5 = ({
         Money is only a tool – its real power is the freedom and security it can buy. Yet time is a resource you can never earn back. This exercise shows where extra cash or extra hours would truly change your life, so you can aim for independence and contentment instead of simply chasing more money at the cost of other things.
       </div>
 
-      {/* Download/Export Section */}
+    </div>
+    <div className="snapshot-actions-panel">
       <div className="snapshot-section-divider">
         <span className="snapshot-section-title">
           <MdSave style={{ marginRight: '10px', verticalAlign: 'middle' }} />
-          Save Your Snapshot
+          Save your snapshot
         </span>
       </div>
       <div className="snapshot-download-row">
-        <button 
+        <button
+          type="button"
           className="snapshot-download-btn snapshot-download-image"
-          onClick={() => {
-            downloadAsImage();
-          }}
+          onClick={downloadAsImage}
         >
           <MdDownload /> Download as Image
         </button>
-        <button 
+        <button
+          type="button"
           className="snapshot-download-btn snapshot-download-pdf"
-          onClick={() => {
-            downloadAsPDF();
-          }}
+          onClick={downloadAsPDF}
         >
           <MdPictureAsPdf /> Download as PDF
         </button>
-        {/* <button 
-          className="snapshot-download-btn snapshot-download-debug"
-          onClick={debugExport}
+        <button
+          type="button"
+          className="snapshot-download-btn snapshot-restart-btn"
+          onClick={() => onRestart && onRestart()}
         >
-          <MdBugReport /> Debug Export
-        </button> */}
+          Start again
+        </button>
       </div>
     </div>
+    </>
   );
 };
 

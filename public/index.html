@@ -8,26 +8,26 @@
     <meta name="color-scheme" content="dark" />
     
     <!-- Primary Meta Tags -->
-    <title>LifeBalance - Transform Your Life with Smart Goal Setting</title>
-    <meta name="title" content="LifeBalance - Transform Your Life with Smart Goal Setting" />
-    <meta name="description" content="Discover your life priorities and set meaningful goals with our intelligent assessment tool. Balance money, time, and purpose to create the life you truly want." />
-    <meta name="keywords" content="life balance, goal setting, personal development, life assessment, productivity, wellness, time management, financial planning" />
+    <title>LifeBalance - See where time and money would change your life</title>
+    <meta name="title" content="LifeBalance - See where time and money would change your life" />
+    <meta name="description" content="Rate the areas of your life, then see where extra money or extra time would actually change things." />
+    <meta name="keywords" content="life balance, life assessment, personal development, wellness, time management, financial planning" />
     <meta name="author" content="LifeBalance" />
     <meta name="robots" content="index, follow" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://lifebalance.app/" />
-    <meta property="og:title" content="LifeBalance - Transform Your Life with Smart Goal Setting" />
-    <meta property="og:description" content="Discover your life priorities and set meaningful goals with our intelligent assessment tool. Balance money, time, and purpose to create the life you truly want." />
+    <meta property="og:title" content="LifeBalance - See where time and money would change your life" />
+    <meta property="og:description" content="Rate the areas of your life, then see where extra money or extra time would actually change things." />
     <meta property="og:image" content="%PUBLIC_URL%/og-image.png" />
     <meta property="og:site_name" content="LifeBalance" />
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content="https://lifebalance.app/" />
-    <meta property="twitter:title" content="LifeBalance - Transform Your Life with Smart Goal Setting" />
-    <meta property="twitter:description" content="Discover your life priorities and set meaningful goals with our intelligent assessment tool. Balance money, time, and purpose to create the life you truly want." />
+    <meta property="twitter:title" content="LifeBalance - See where time and money would change your life" />
+    <meta property="twitter:description" content="Rate the areas of your life, then see where extra money or extra time would actually change things." />
     <meta property="twitter:image" content="%PUBLIC_URL%/og-image.png" />
     
     <!-- Additional Meta Tags -->
@@ -49,6 +49,7 @@
     <!-- Preconnect to external domains for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Urbanist:wght@500;600;700&display=swap" />
     
     <!-- Web App Manifest -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
@@ -59,7 +60,7 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "LifeBalance",
-      "description": "An intelligent life assessment and goal-setting tool that helps users balance money, time, and purpose to create meaningful life goals.",
+      "description": "Rate the areas of your life, then see where extra money or extra time would actually change things.",
       "url": "https://lifebalance.app/",
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "Web Browser",
@@ -83,8 +84,6 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="msapplication-TileImage" content="%PUBLIC_URL%/mstile-144x144.png" />
     
-    <!-- Preload critical resources -->
-    <link rel="preload" href="%PUBLIC_URL%/static/js/main.js" as="script" />
   </head>
   <body>
     <noscript>
@@ -181,11 +180,16 @@
     </style>
     
     <script>
-      // Hide loading screen when app is ready
       window.addEventListener('load', function() {
         setTimeout(function() {
           document.body.classList.add('loaded');
-        }, 500);
+          var loading = document.getElementById('loading');
+          if (!loading) return;
+          loading.setAttribute('aria-hidden', 'true');
+          setTimeout(function() {
+            if (loading.parentNode) loading.parentNode.removeChild(loading);
+          }, 350);
+        }, 400);
       });
     </script>
   </body>

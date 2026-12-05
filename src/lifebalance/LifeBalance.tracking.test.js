@@ -47,6 +47,7 @@ jest.mock('./pages/Page5', () => () => <div>Snapshot</div>);
 jest.mock('./components/LifeBalanceHeader', () => () => <div>Header</div>);
 
 beforeEach(() => {
+  sessionStorage.clear();
   mockTrack.mockClear();
   mockNavigate.mockClear();
   mockRecordFirstPartyEvents.mockClear();
@@ -59,7 +60,7 @@ beforeEach(() => {
 test('fires tool_started with entry direct when starting the journey', async () => {
   render(<LifeBalance />);
 
-  await userEvent.click(screen.getByRole('button', { name: /lets begin/i }));
+  await userEvent.click(screen.getByRole('button', { name: /let's begin/i }));
   await userEvent.click(screen.getByRole('button', { name: /start my journey/i }));
 
   expect(mockTrack).toHaveBeenCalledWith('tool_started', {
@@ -77,7 +78,7 @@ test('fires tool_started with entry home when ?from=home', async () => {
   window.history.replaceState({}, '', '/?from=home');
   render(<LifeBalance />);
 
-  await userEvent.click(screen.getByRole('button', { name: /lets begin/i }));
+  await userEvent.click(screen.getByRole('button', { name: /let's begin/i }));
   await userEvent.click(screen.getByRole('button', { name: /start my journey/i }));
 
   expect(mockTrack).toHaveBeenCalledWith('tool_started', {
@@ -89,7 +90,7 @@ test('fires tool_started with entry home when ?from=home', async () => {
 test('fires step, completed and snapshot feature events through the flow', async () => {
   render(<LifeBalance />);
 
-  await userEvent.click(screen.getByRole('button', { name: /lets begin/i }));
+  await userEvent.click(screen.getByRole('button', { name: /let's begin/i }));
   await userEvent.click(screen.getByRole('button', { name: /start my journey/i }));
   await userEvent.click(screen.getByRole('button', { name: /finish now scores/i }));
   await userEvent.click(screen.getByRole('button', { name: /finish money scores/i }));
