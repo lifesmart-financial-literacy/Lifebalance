@@ -64,8 +64,7 @@ Examples of representing our community include:
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-[INSERT CONTACT METHOD].
+reported to LifeSmart engineering through your usual LifeSmart channel.
 
 All complaints will be reviewed and investigated promptly and fairly.
 
@@ -121,7 +120,7 @@ community.
 ## Reporting Guidelines
 
 If you experience or witness unacceptable behavior, or have any other concerns,
-please report it by contacting the community leaders at [INSERT CONTACT METHOD].
+please report it to LifeSmart engineering through your usual LifeSmart channel.
 
 All reports will be handled with discretion. You may be asked to provide additional
 information to help with the investigation.
